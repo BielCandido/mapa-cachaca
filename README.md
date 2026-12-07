@@ -29,35 +29,57 @@ produção do país? O Censo encontrou 11.028 propriedades rurais produzindo agu
 dados/brutos/     PDF do Anuário, texto extraído e respostas das APIs do IBGE
 dados/tratados/   camadas prontas: estados, produtores_censo, destaques_anuario (.geojson e .csv)
 scripts/          preparar_dados.py (tratamento), estilo_qgis.py (simbologia) e
-                  montar_layout.py (projeto do QGIS, layouts e PDFs)
+                  montar_layout.py (projeto do QGIS, layouts e PDF de entrega)
 pagina1.txt       texto da página 1 (fontes, procedimentos e interpretação)
 mapa/             trabalho.pdf (entrega), mapa-cachaca.qgz (projeto do QGIS) e mapa.png
 ```
 
 ## Procedimentos de extração e preparação
 
+Tudo é feito pelo script `scripts/preparar_dados.py`. As respostas originais de cada
+fonte ficam guardadas em `dados/brutos/`, e as camadas prontas em `dados/tratados/`.
+
+### Anuário da Cachaça (MAPA)
+
 1. **Extração do PDF.** O Anuário só é publicado em PDF. O texto foi extraído com
    `pdftotext -raw` (o modo `-layout` desalinha nomes e números da Tabela 1).
-2. **Leitura das tabelas.** O script `preparar_dados.py` lê, com expressões regulares:
-   - Tabela 2: densidade cachaceira (habitantes por estabelecimento) das 27 UFs;
+2. **Leitura das tabelas.** O script lê, com expressões regulares:
    - Tabela 1: municípios com 10 ou mais estabelecimentos;
+   - Tabela 2: densidade cachaceira (habitantes por estabelecimento) das 27 UFs;
    - Tabela 3: os 22 municípios com maior densidade cachaceira;
    - Tabela 4: os 18 municípios com mais cachaças registradas.
 3. **Recálculo das contagens por UF.** O número de estabelecimentos por UF só aparece em
    gráfico. Ele foi recalculado como `população 2024 ÷ densidade`. A soma bate com o
    Anuário: 1.538 no Brasil e 564 em Minas Gerais.
-4. **Junção espacial.** As UFs foram ligadas à malha do IBGE pelo código da UF. Os
-   municípios do Anuário foram ligados pelo nome normalizado + UF ao código IBGE. Cada
-   município recebeu como ponto o centroide do seu maior polígono, calculado a partir da
-   malha municipal do IBGE.
-5. **Municípios sem contagem direta.** Para os da Tabela 3, `estabelecimentos =
+4. **Municípios sem contagem direta.** Para os da Tabela 3, `estabelecimentos =
    população ÷ densidade`. Para os que só estão na Tabela 4, `estabelecimentos =
    cachaças registradas ÷ média por estabelecimento`. A coluna `origem_estab` diz qual
    regra foi usada.
-6. **Censo Agropecuário.** Consulta à API do SIDRA (tabela 6961), filtrando o produto
-   "aguardente de cana" e os totais de tipologia e de área. O resultado já vem por código
-   IBGE, o que permite ligar direto à malha municipal. Foram mantidos os 1.481 municípios
-   com pelo menos um produtor; a soma dá 11.028, igual ao total nacional do Censo.
+
+### Censo Agropecuário 2017 (IBGE)
+
+5. **Consulta à API do SIDRA.** Os dados não foram copiados de planilha: foram baixados
+   da API de agregados do IBGE (`servicodados.ibge.gov.br/api/v3/agregados/6961`),
+   que devolve a tabela 6961 do SIDRA em JSON. A consulta pede, para todos os municípios e
+   para todas as UFs:
+   - o produto "aguardente de cana";
+   - duas variáveis: número de estabelecimentos que produziram e quantidade produzida
+     (mil litros);
+   - o total de todos os tipos de produtor e de todos os tamanhos de propriedade, para não
+     contar o mesmo estabelecimento duas vezes.
+6. **Limpeza.** O SIDRA usa `X` para valores omitidos por sigilo (poucos produtores no
+   município) e `-` para zero. Esses códigos viraram campo vazio, e a coluna `sigilo` marca
+   os municípios em que o número de produtores foi omitido. Foram mantidos os
+   1.481 municípios com pelo menos um produtor; a soma dá 11.028, igual ao total nacional
+   do Censo.
+
+### Base cartográfica e junção
+
+7. **Malhas do IBGE.** Os limites das UFs e dos municípios vieram da API de malhas do IBGE
+   (`servicodados.ibge.gov.br/api/v3/malhas`), em GeoJSON.
+8. **Junção.** As UFs foram ligadas à malha pelo código da UF. Os municípios do Censo já
+   vêm com o código IBGE; os do Anuário foram ligados pelo nome (sem acentos) + UF. Cada
+   município recebeu como ponto o centroide do seu maior polígono.
 
 ## Atributos e domínios
 
@@ -71,9 +93,8 @@ mapa/             trabalho.pdf (entrega), mapa-cachaca.qgz (projeto do QGIS) e m
 | `estabelecimentos` | inteiro, de 0 a 564 |
 | `estab_por_100mil_hab` | decimal, de 0 a 2,65 |
 | `classe_densidade` | 1 Muito alta (≤ 60 mil hab./estab.) · 2 Alta (60–160 mil) · 3 Média (160–400 mil) · 4 Baixa (> 400 mil) · 5 Sem estabelecimento |
-
-**estados.geojson**: também traz `censo_produtores_2017` (0 a 5.512) e
-`censo_producao_mil_l` (mil litros; vazio onde o IBGE omite por sigilo).
+| `censo_produtores_2017` | inteiro, de 0 a 5.512 (MG): produtores rurais do Censo somados por UF |
+| `censo_producao_mil_l` | inteiro, mil litros; vazio onde o IBGE omite por sigilo |
 
 **produtores_censo.geojson** (1.481 feições, pontos)
 
@@ -105,16 +126,15 @@ mapa/             trabalho.pdf (entrega), mapa-cachaca.qgz (projeto do QGIS) e m
   não uma taxa de formalização. Entre 2018 e 2025 os registros cresceram 61,7%.
 - O Censo cobre só propriedades rurais: destilarias urbanas e industriais ficam de fora,
   o que explica São Paulo aparecer baixo nessa camada.
-
-- Só entram estabelecimentos **registrados** no MAPA. A produção informal de alambiques
-  não aparece.
+- O Anuário só conta estabelecimentos **registrados** no MAPA; alambiques sem registro
+  aparecem apenas na camada do Censo.
 - O Anuário não publica a lista completa de municípios (são 844 com ao menos um
   estabelecimento). A camada de destaques tem só os 38 que aparecem nas tabelas; por isso os
   pontos do mapa principal vêm do Censo, que cobre todos os municípios.
 - Os pontos ficam no centroide do município, não na sede urbana.
 - Coqueiral/MG dá 12 estabelecimentos pela Tabela 4 (89 ÷ 7,4), mas não aparece na
   Tabela 1 (10 ou mais). Provavelmente a média da Tabela 4 considera só os estabelecimentos
-  com produto registrado. Trate esse valor como estimativa.
+  com produto registrado. Esse valor deve ser tratado como estimativa.
 
 ## Como reproduzir
 
