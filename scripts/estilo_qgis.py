@@ -1,11 +1,6 @@
 """Carrega as camadas do mapa da cachaça no QGIS e aplica a simbologia.
 
-Como usar (QGIS 3.x):
-  1. Abra o QGIS com um projeto vazio.
-  2. Menu Complementos > Terminal Python > botão "Mostrar editor".
-  3. Abra este arquivo no editor e clique em "Executar script".
-
-O script supõe que este arquivo está em <pasta do trabalho>/scripts/.
+Pode ser executado no Terminal Python do QGIS ou chamado por montar_layout.py.
 """
 from pathlib import Path
 
@@ -20,7 +15,7 @@ from qgis.PyQt.QtGui import QColor, QFont
 
 try:
     PASTA = Path(__file__).resolve().parent.parent
-except NameError:  # alguns jeitos de rodar no QGIS não definem __file__
+except NameError:
     PASTA = Path.home() / "Documents" / "bancos-geograficos" / "mapa-cachaca"
 DADOS = PASTA / "dados" / "tratados"
 
@@ -69,9 +64,7 @@ produtores = QgsVectorLayer(str(DADOS / "produtores_censo.geojson"),
                             "Produtores rurais de aguardente (IBGE, 2017)", "ogr")
 ponto = QgsMarkerSymbol.createSimple({"name": "circle", "color": "22,82,92,150",
                                       "outline_color": "255,255,255,220", "outline_width": "0.2"})
-# círculo proporcional: área proporcional ao nº de produtores (1 -> 0,8 mm; 400 -> 8 mm).
-# Usar o "transformador de tamanho" (em vez de uma expressão) permite ao QGIS desenhar
-# a legenda com círculos de referência.
+# círculo proporcional: área proporcional ao nº de produtores (1 -> 0,8 mm; 400 -> 8 mm)
 tamanho = QgsProperty.fromField("produtores")
 tamanho.setTransformer(QgsSizeScaleTransformer(QgsSizeScaleTransformer.Area, 1, 400, 0.8, 8, 0.8, 0.5))
 ponto.setDataDefinedSize(tamanho)
@@ -85,7 +78,7 @@ produtores.renderer().setDataDefinedSizeLegend(legenda_tamanho)
 rot_p = QgsPalLayerSettings()
 rot_p.isExpression = True
 rot_p.fieldName = "\"municipio\" || ' (' || \"produtores\" || ')'"
-# só os municípios com 150 ou mais produtores ganham nome, para não poluir
+# rótulo só nos municípios com 150 ou mais produtores
 rot_p.dataDefinedProperties().setProperty(
     QgsPalLayerSettings.Show, QgsProperty.fromExpression('"produtores" >= 150'))
 fmt_p = QgsTextFormat()
@@ -103,20 +96,20 @@ produtores.setLabelsEnabled(True)
 projeto.addMapLayer(produtores)
 
 # ------------------------------------------------------------------ Destaques do Anuário (opcional)
-# carregada desligada: serve para consulta ou para um mapa de detalhe
+# camada de consulta, carregada desligada
 destaques = QgsVectorLayer(str(DADOS / "destaques_anuario.geojson"),
                            "Destaques do Anuário (MAPA, 2025)", "ogr")
 projeto.addMapLayer(destaques)
 projeto.layerTreeRoot().findLayer(destaques.id()).setItemVisibilityChecked(False)
 
-# a extensão da camada está em graus (EPSG:4674); converte para a projeção do projeto
+# extensão do Brasil na projeção do projeto
 para_projeto = QgsCoordinateTransform(estados.crs(), projeto.crs(), projeto)
 EXTENSAO_BRASIL = para_projeto.transformBoundingBox(estados.extent())
-# grava no projeto a vista inicial, para o .qgz já abrir enquadrado no Brasil
+# vista inicial do projeto
 projeto.viewSettings().setDefaultViewExtent(QgsReferencedRectangle(EXTENSAO_BRASIL, projeto.crs()))
-try:  # dentro do QGIS existe "iface"; fora dele (montar_layout.py) não há tela
-    iface.mapCanvas().setExtent(EXTENSAO_BRASIL)  # noqa: F821
-    iface.mapCanvas().refresh()  # noqa: F821
+try:  # "iface" só existe na interface do QGIS
+    iface.mapCanvas().setExtent(EXTENSAO_BRASIL)
+    iface.mapCanvas().refresh()
 except NameError:
     pass
-print("Camadas carregadas. Agora monte o layout em Projeto > Novo layout de impressão.")
+print("Camadas carregadas.")

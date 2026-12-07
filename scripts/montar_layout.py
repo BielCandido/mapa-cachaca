@@ -1,11 +1,11 @@
 """Monta o projeto do QGIS com os layouts e exporta o PDF de entrega.
 
-Roda fora da interface do QGIS, com o Python que vem junto com ele:
+Executado com o Python do QGIS:
   "C:\\Program Files\\QGIS 3.44.15\\bin\\python-qgis-ltr.bat" scripts\\montar_layout.py
 
 Gera:
   mapa/trabalho.pdf       arquivo de entrega: página 1 (texto) + página 2 (mapa)
-  mapa/mapa-cachaca.qgz   projeto do QGIS (abrir com Projeto > Abrir)
+  mapa/mapa-cachaca.qgz   projeto do QGIS
   mapa/mapa.png           imagem do mapa, usada no README
 """
 import sys
@@ -19,16 +19,16 @@ SAIDA = PASTA / "mapa"
 app = QgsApplication([], False)
 app.initQgis()
 
-from qgis.core import Qgis  # noqa: E402
-from qgis.core import (  # noqa: E402  (precisa do QGIS iniciado)
+from qgis.core import Qgis
+from qgis.core import (
     QgsCoordinateTransform, QgsFeatureRequest, QgsFillSymbol, QgsLayoutExporter,
     QgsLayoutItemLabel, QgsLayoutItemLegend, QgsLayoutItemMap, QgsLayoutItemMapOverview,
     QgsLayoutItemPage, QgsLayoutItemPicture, QgsLayoutItemScaleBar, QgsLayoutPoint,
     QgsLayoutSize, QgsLegendStyle, QgsPrintLayout, QgsProject, QgsRectangle,
     QgsScaleBarSettings, QgsTextFormat, QgsUnitTypes,
 )
-from qgis.PyQt.QtCore import Qt  # noqa: E402
-from qgis.PyQt.QtGui import QColor, QFont  # noqa: E402
+from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QColor, QFont
 
 # carrega as camadas com a simbologia definida em estilo_qgis.py
 estilo = PASTA / "scripts" / "estilo_qgis.py"
@@ -137,14 +137,13 @@ layout.addLayoutItem(legenda)
 legenda.attemptMove(QgsLayoutPoint(197, 26, MM))
 legenda.adjustBoxSize()
 
-# a altura da legenda depende do conteúdo: nota e quadro de Minas vão logo abaixo dela
+# nota e quadro de Minas Gerais abaixo da legenda
 layout.refresh()
 legenda.refresh()
 legenda.adjustBoxSize()
 altura = legenda.sizeWithUnits().height()
-if altura < 40:  # se o QGIS ainda não mediu a legenda, usa a altura medida no layout final
+if altura < 40:  # legenda ainda não medida
     altura = 88
-print(f"altura da legenda: {altura:.1f} mm")
 y = 26 + altura + 1
 texto(layout, "Número em cada estado: estabelecimentos registrados (2025).",
       197, y, 90, 5, 6.5, cor=CINZA)
@@ -191,11 +190,9 @@ texto(layout,
 projeto.layoutManager().addLayout(layout)
 
 # ------------------------------------------------------------- página 1 (texto)
-# O texto fica em pagina1.txt para poder ser editado sem mexer no código:
-#   "# " título, "## " subtítulo, "### " seção, "- " item de lista, "**x**" negrito,
-#   linha em branco separa parágrafos e "===" separa a coluna da esquerda da direita.
-import html as _html  # noqa: E402
-import re as _re  # noqa: E402
+# texto lido de pagina1.txt ("===" divide as duas colunas)
+import html as _html
+import re as _re
 
 
 def para_html(linhas):
@@ -247,7 +244,7 @@ texto(texto_layout, subtitulo, 10, 16.5, 277, 6, 8.5, cor=CINZA)
 for i, col in enumerate(colunas):
     rot = QgsLayoutItemLabel(texto_layout)
     rot.setMode(QgsLayoutItemLabel.ModeHtml)
-    fmt_corpo = QgsTextFormat()  # o modo HTML usa a fonte do rótulo como padrão do corpo
+    fmt_corpo = QgsTextFormat()
     fmt_corpo.setFont(QFont("Arial"))
     fmt_corpo.setSize(10)
     fmt_corpo.setColor(CAFE)
@@ -261,12 +258,11 @@ projeto.layoutManager().addLayout(texto_layout)
 SAIDA.mkdir(exist_ok=True)
 img = QgsLayoutExporter.ImageExportSettings()
 img.dpi = 110
-# imagem do mapa, mostrada no README do repositório
 r1 = QgsLayoutExporter(layout).exportToImage(str(SAIDA / "mapa.png"), img)
 
-# PDF de entrega: página 1 (texto) + página 2 (mapa), desenhadas num único arquivo
-from qgis.PyQt.QtCore import QMarginsF  # noqa: E402
-from qgis.PyQt.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter  # noqa: E402
+# PDF de entrega: página 1 (texto) + página 2 (mapa)
+from qgis.PyQt.QtCore import QMarginsF
+from qgis.PyQt.QtGui import QPageLayout, QPageSize, QPainter, QPdfWriter
 
 escritor = QPdfWriter(str(SAIDA / "trabalho.pdf"))
 escritor.setResolution(300)
@@ -281,7 +277,7 @@ for n, lay in enumerate((texto_layout, layout)):
     QgsLayoutExporter(lay).renderPage(pintor, 0)
 pintor.end()
 
-# caminhos relativos: o projeto abre em qualquer computador que baixar a pasta
+# caminhos relativos
 projeto.setFilePathStorage(Qgis.FilePathType.Relative)
 ok = projeto.write(str(SAIDA / "mapa-cachaca.qgz"))
 print("mapa.png:", r1 == QgsLayoutExporter.Success, "| trabalho.pdf: gerado | projeto:", ok)
