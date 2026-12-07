@@ -1,12 +1,12 @@
-"""Monta o projeto do QGIS com o layout do mapa e exporta a página do mapa em PDF.
+"""Monta o projeto do QGIS com os layouts e exporta o PDF de entrega.
 
 Roda fora da interface do QGIS, com o Python que vem junto com ele:
   "C:\\Program Files\\QGIS 3.44.15\\bin\\python-qgis-ltr.bat" scripts\\montar_layout.py
 
 Gera:
+  mapa/trabalho.pdf       arquivo de entrega: página 1 (texto) + página 2 (mapa)
   mapa/mapa-cachaca.qgz   projeto do QGIS (abrir com Projeto > Abrir)
-  mapa/mapa.pdf           página 2 do trabalho (o mapa)
-  mapa/mapa.png           a mesma página em imagem, para conferência
+  mapa/mapa.png           imagem do mapa, usada no README
 """
 import sys
 from pathlib import Path
@@ -259,14 +259,10 @@ projeto.layoutManager().addLayout(texto_layout)
 
 # ------------------------------------------------------------- saída
 SAIDA.mkdir(exist_ok=True)
-pdf = QgsLayoutExporter.PdfExportSettings()
-pdf.dpi = 300
 img = QgsLayoutExporter.ImageExportSettings()
 img.dpi = 110
-r1 = QgsLayoutExporter(layout).exportToPdf(str(SAIDA / "mapa.pdf"), pdf)
-QgsLayoutExporter(layout).exportToImage(str(SAIDA / "mapa.png"), img)
-r2 = QgsLayoutExporter(texto_layout).exportToPdf(str(SAIDA / "pagina1.pdf"), pdf)
-QgsLayoutExporter(texto_layout).exportToImage(str(SAIDA / "pagina1.png"), img)
+# imagem do mapa, mostrada no README do repositório
+r1 = QgsLayoutExporter(layout).exportToImage(str(SAIDA / "mapa.png"), img)
 
 # PDF de entrega: página 1 (texto) + página 2 (mapa), desenhadas num único arquivo
 from qgis.PyQt.QtCore import QMarginsF  # noqa: E402
@@ -288,7 +284,6 @@ pintor.end()
 # caminhos relativos: o projeto abre em qualquer computador que baixar a pasta
 projeto.setFilePathStorage(Qgis.FilePathType.Relative)
 ok = projeto.write(str(SAIDA / "mapa-cachaca.qgz"))
-print("mapa.pdf:", r1 == QgsLayoutExporter.Success, "| pagina1.pdf:", r2 == QgsLayoutExporter.Success,
-      "| trabalho.pdf: gerado | projeto:", ok)
+print("mapa.png:", r1 == QgsLayoutExporter.Success, "| trabalho.pdf: gerado | projeto:", ok)
 app.exitQgis()
 sys.exit(0 if ok else 1)

@@ -4,6 +4,10 @@ Mapa temático que coloca lado a lado **onde se produz aguardente de cana** (Cen
 Agropecuário 2017, IBGE) e **onde a cachaça está registrada** (Anuário da Cachaça 2026,
 MAPA), com destaque para Minas Gerais.
 
+![Mapa da cachaça no Brasil](mapa/mapa.png)
+
+O trabalho completo (texto + mapa) está em [`mapa/trabalho.pdf`](mapa/trabalho.pdf).
+
 A pergunta do mapa: a cachaça registrada no Ministério da Agricultura representa a
 produção do país? O Censo encontrou 11.028 propriedades rurais produzindo aguardente em
 1.481 municípios; o Anuário conta 1.538 estabelecimentos registrados em 844 municípios.
@@ -27,7 +31,7 @@ dados/tratados/   camadas prontas: estados, produtores_censo, destaques_anuario 
 scripts/          preparar_dados.py (tratamento), estilo_qgis.py (simbologia) e
                   montar_layout.py (projeto do QGIS, layouts e PDFs)
 pagina1.txt       texto da página 1 (fontes, procedimentos e interpretação)
-mapa/             projeto do QGIS e PDFs; trabalho.pdf é o arquivo de entrega
+mapa/             trabalho.pdf (entrega), mapa-cachaca.qgz (projeto do QGIS) e mapa.png
 ```
 
 ## Procedimentos de extração e preparação
