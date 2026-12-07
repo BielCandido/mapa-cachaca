@@ -1,0 +1,32 @@
+# A cachaça no Brasil: onde se produz e onde se registra
+## Bancos de Dados Geográficos · Exercício de mapa temático · Grupo: Camille Silva, Yuri Lima e Gabriel Nunes
+
+### Fontes dos dados
+O mapa cruza duas fontes oficiais. A primeira é o **Censo Agropecuário 2017** do IBGE (tabela 6961 do SIDRA), que registra, em cada município, quantas propriedades rurais produziram **aguardente de cana** e quanto produziram, tenham ou não registro. A segunda é o **Anuário da Cachaça 2026** do Ministério da Agricultura (MAPA), com dados de 2025 tirados do Sipeagro, o sistema onde todo produtor precisa se registrar para vender cachaça legalmente. Para a base cartográfica e para os cálculos foram usadas as malhas territoriais e a estimativa de população de 2024 do IBGE.
+
+### Extração e preparação
+O Anuário só é publicado em PDF. O texto foi extraído e as tabelas foram lidas por um script em Python (disponível no repositório). O número de estabelecimentos por estado só aparece em gráfico, então foi recalculado como população ÷ "densidade cachaceira", indicador da Tabela 2 do Anuário que mede quantos habitantes há para cada estabelecimento registrado. A soma bateu com o total publicado: 1.538 no Brasil e 564 em Minas Gerais.
+
+Os dados do Censo foram obtidos pela API do SIDRA, filtrando o produto "aguardente de cana". Ficaram 1.481 municípios com pelo menos um produtor, somando 11.028 propriedades, o mesmo total nacional do Censo.
+
+Os estados foram ligados à malha do IBGE pelo código da UF, e os municípios pelo código IBGE, com um ponto no centro de cada um. Atributos e domínios definidos:
+- **produtores**: de 1 a 400 por município, representados por círculos proporcionais;
+- **habitantes por estabelecimento registrado**: em 4 classes (até 60 mil, 60 a 160 mil, 160 a 400 mil, mais de 400 mil), mais a classe "sem registro" (Amapá e Roraima).
+
+O mapa foi montado no QGIS, na projeção SIRGAS 2000 / Brazil Polyconic.
+
+===
+
+### O que o mapa mostra
+**A produção é muito maior que o registro.** O Censo encontrou 11.028 propriedades rurais fazendo aguardente; o Anuário conta 1.538 estabelecimentos registrados. Boa parte dos produtores do país são pequenos alambiques rurais que não aparecem no registro oficial.
+
+**Minas Gerais lidera nas duas bases.** O estado reúne metade dos produtores rurais do país (5.512) e 37% dos estabelecimentos registrados (564). É também o estado com mais estabelecimentos por habitante: um para cada 37,8 mil habitantes.
+
+**Bahia, Maranhão e Piauí produzem, mas quase não registram.** A Bahia tem 2.890 produtores rurais (26% do país) e só 31 estabelecimentos registrados. Barra, no sertão baiano, é o município com mais produtores do Brasil (400). O Maranhão (496 produtores, 9 registros) e o Piauí (271 e 5) seguem o mesmo padrão. A Paraíba é a exceção do Nordeste: tem mais estabelecimentos registrados (59) que produtores rurais no Censo (41). No Sul a relação é mais próxima: 1.040 produtores para 277 registros.
+
+**A capital simbólica não é a capital rural.** Salinas (MG), conhecida como capital da cachaça, tem 27 estabelecimentos registrados e só 10 produtores rurais no Censo. A produção rural se concentra nos municípios vizinhos do Norte de Minas: São João do Paraíso (278), Rio Pardo de Minas (235) e Indaiabira (188).
+
+**O Norte quase não aparece:** são 55 produtores rurais e 19 estabelecimentos registrados na região inteira.
+
+### Limitações
+As fontes têm anos (2017 e 2025) e definições diferentes. O Censo conta propriedades rurais que produziram aguardente, com ou sem registro, e deixa de fora destilarias urbanas e industriais, o que explica São Paulo aparecer baixo nessa camada. O Anuário conta apenas estabelecimentos registrados como produtores de cachaça. Por isso as camadas ficam lado a lado, sem dividir uma pela outra: o mapa mostra contraste e tendência, não uma taxa exata de formalização. Os registros cresceram 61,7% entre 2018 e 2025, então parte da distância entre as bases já diminuiu.

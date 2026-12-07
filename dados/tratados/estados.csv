@@ -1,0 +1,28 @@
+﻿cod_ibge;uf;nome;regiao;populacao_2024;hab_por_estab;estab_por_100mil_hab;estabelecimentos;classe_densidade;censo_produtores_2017;censo_producao_mil_l
+31;MG;Minas Gerais;Sudeste;21322691;37806;2.65;564;1 - Muito alta (até 60 mil hab.);5512;38188
+32;ES;Espírito Santo;Sudeste;4102129;48260;2.07;85;1 - Muito alta (até 60 mil hab.);147;3668
+25;PB;Paraíba;Nordeste;4145040;70255;1.42;59;2 - Alta (60 a 160 mil hab.);41;3575
+42;SC;Santa Catarina;Sul;8058441;83077;1.2;97;2 - Alta (60 a 160 mil hab.);359;1656
+43;RS;Rio Grande do Sul;Sul;11229915;105943;0.94;106;2 - Alta (60 a 160 mil hab.);591;1930
+52;GO;Goiás;Centro-Oeste;7350483;150010;0.67;49;2 - Alta (60 a 160 mil hab.);87;968
+41;PR;Paraná;Sul;11824665;159793;0.63;74;2 - Alta (60 a 160 mil hab.);90;1683
+23;CE;Ceará;Nordeste;9233656;188442;0.53;49;3 - Média (160 a 400 mil hab.);155;1094
+35;SP;São Paulo;Sudeste;45973194;199883;0.5;230;3 - Média (160 a 400 mil hab.);196;7122
+33;RJ;Rio de Janeiro;Sudeste;17219679;209996;0.48;82;3 - Média (160 a 400 mil hab.);104;1117
+24;RN;Rio Grande do Norte;Nordeste;3446071;229738;0.44;15;3 - Média (160 a 400 mil hab.);5;10047
+26;PE;Pernambuco;Nordeste;9539029;298095;0.34;32;3 - Média (160 a 400 mil hab.);5;37
+53;DF;Distrito Federal;Centro-Oeste;2982818;298282;0.34;10;3 - Média (160 a 400 mil hab.);3;11
+17;TO;Tocantins;Norte;1577342;394336;0.25;4;3 - Média (160 a 400 mil hab.);23;128
+27;AL;Alagoas;Nordeste;3220104;402513;0.25;8;4 - Baixa (mais de 400 mil hab.);7;90
+12;AC;Acre;Norte;880631;440316;0.23;2;4 - Baixa (mais de 400 mil hab.);5;10
+29;BA;Bahia;Nordeste;14850513;479049;0.21;31;4 - Baixa (mais de 400 mil hab.);2890;7696
+50;MS;Mato Grosso do Sul;Centro-Oeste;2901895;580379;0.17;5;4 - Baixa (mais de 400 mil hab.);2;
+11;RO;Rondônia;Norte;1746227;582076;0.17;3;4 - Baixa (mais de 400 mil hab.);6;24
+51;MT;Mato Grosso;Centro-Oeste;3836399;639400;0.16;6;4 - Baixa (mais de 400 mil hab.);9;168
+22;PI;Piauí;Nordeste;3375646;675129;0.15;5;4 - Baixa (mais de 400 mil hab.);271;1068
+28;SE;Sergipe;Nordeste;2291077;763692;0.13;3;4 - Baixa (mais de 400 mil hab.);3;240
+21;MA;Maranhão;Nordeste;7010960;778996;0.13;9;4 - Baixa (mais de 400 mil hab.);496;2825
+15;PA;Pará;Norte;8664306;962701;0.1;9;4 - Baixa (mais de 400 mil hab.);5;44
+13;AM;Amazonas;Norte;4281209;4281209;0.02;1;4 - Baixa (mais de 400 mil hab.);16;6
+14;RR;Roraima;Norte;716793;;0.0;0;5 - Sem estabelecimento registrado;0;
+16;AP;Amapá;Norte;802837;;0.0;0;5 - Sem estabelecimento registrado;0;
