@@ -15,6 +15,10 @@ Os estados foram ligados à malha do IBGE pelo código da UF, e os municípios p
 
 O mapa foi montado no QGIS, na projeção SIRGAS 2000 / Brazil Polyconic.
 
+**Repositório** com os dados, os scripts e o projeto do QGIS:
+
+https://github.com/BielCandido/mapa-cachaca
+
 ===
 
 ### O que o mapa mostra
